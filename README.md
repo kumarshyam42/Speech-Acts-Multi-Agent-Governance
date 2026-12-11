@@ -13,6 +13,8 @@ between agents is at
 
 Not affiliated with Anthropic.
 
+![Summary: telling assistants the owner is away made nearly all of them act at once; a rule naming who takes over made one act](images/summary.png)
+
 ## The setting
 
 Eight AI assistants read one team channel. A request comes in for a job that belongs to one
