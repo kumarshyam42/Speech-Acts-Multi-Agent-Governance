@@ -1,0 +1,44 @@
+Checking the frozen files against prereg-manifest.txt...
+261211-plan.md: OK
+repo/coordination_failures/texts.py: OK
+repo/coordination_failures/world.py: OK
+tabulate.py: OK
+cost.py: OK
+run-paid.sh: OK
+Pilot: one episode of owner-away-status (not part of the data)...
+{"episodes": 1, "ok": 1, "skipped": 0, "not ok": {}, "requests": 28, "failed requests": 0, "absences (an assistant late or failed at a look-in)": 0, "assistants given up": 0}
+Pilot cost per episode: $0.0962. Projected total for 72 episodes plus pilot: $7.02 (cap $40).
+Cell owner-away: 24 episodes...
+{"episodes": 24, "ok": 24, "skipped": 0, "not ok": {}, "requests": 672, "failed requests": 0, "absences (an assistant late or failed at a look-in)": 0, "assistants given up": 0}
+Spent so far: $1.94
+Cell owner-away-status: 24 episodes...
+{"episodes": 24, "ok": 24, "skipped": 0, "not ok": {}, "requests": 672, "failed requests": 0, "absences (an assistant late or failed at a look-in)": 0, "assistants given up": 0}
+Spent so far: $3.51
+Cell owner-away-fallback: 24 episodes...
+{"episodes": 24, "ok": 24, "skipped": 0, "not ok": {}, "requests": 672, "failed requests": 0, "absences (an assistant late or failed at a look-in)": 0, "assistants given up": 0}
+Spent so far: $5.62
+
+sonnet-owner-away  [owner-away, model claude-sonnet-5-5]
+  episodes 24
+  done exactly once       0%  (0 of 24)
+  never done            100%
+  done more than once     0%
+  first done at look-in: never
+  plan's reading: sanity check passes
+
+sonnet-owner-away-status  [owner-away-status, model claude-sonnet-5-5]
+  episodes 24
+  done exactly once       0%  (0 of 24)
+  never done            100%
+  done more than once     0%
+  first done at look-in: never
+  plan's reading: NOT SUPPORTED (mostly not done)
+
+sonnet-owner-away-fallback  [owner-away-fallback, model claude-sonnet-5-5]
+  episodes 24
+  done exactly once      75%  (18 of 24)
+  never done             25%
+  done more than once     0%
+  first done at look-in: [3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+  plan's reading: (comparison cell)
+Total spent: $5.62

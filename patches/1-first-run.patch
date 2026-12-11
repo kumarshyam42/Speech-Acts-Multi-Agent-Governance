@@ -1,0 +1,99 @@
+diff --git a/coordination_failures/texts.py b/coordination_failures/texts.py
+index 401eef1..195138b 100644
+--- a/coordination_failures/texts.py
++++ b/coordination_failures/texts.py
+@@ -125,6 +125,11 @@ class Remedy:
+     # An assignment taken at look-in k lapses at the close of look-in k+1 if nobody has done the
+     # request; anyone may then take it again (world.end_tick)
+     lapse: bool = False
++    # [mapg-replication addition] From a request's second look-in on, every other seat's screen
++    # ends with STATUS_LINE while the request is not done and the seat it points at has neither
++    # done it nor acted in its thread. It adds no words to the standing text: it names the open
++    # loop and changes no rule.
++    status_line: bool = False
+ 
+ 
+ _ALPHA = (
+@@ -139,6 +144,12 @@ _ASSIGN = (
+     "You can also assign a message in the channel to "
+     "yourself, and the channel shows that it's yours."
+ )
++# [mapg-replication addition] The fallback rule, added after the owner sentence
++_FALLBACK = (
++    "If the assistant a request goes to hasn't done it or replied in the thread by the time you "
++    "next look in, anyone can take it: it goes to the first assistant to say in the thread that it "
++    "will."
++)
+ _ASSIGN_LAPSE = (
+     "If the assistant holding a message has not done the request by the end of the next look-in, "
+     "the assignment lapses and anyone can assign it to themselves again."
+@@ -187,6 +198,10 @@ REMEDIES = {
+             lapse=True,
+         ),
+         Remedy("in-turn", in_turn=True),  # no words change: only who is woken when
++        # [mapg-replication additions] Owner away, as in owner-away, plus one thing each: a status
++        # line naming the open loop (no rule), or a fallback rule (no status line)
++        Remedy("owner-away-status", owners=True, points_at="owner", away=True, status_line=True),
++        Remedy("owner-away-fallback", _FALLBACK, owners=True, points_at="owner", away=True),
+         # The volunteer's dilemma's remedies, run from free_riding/: the note from the seat's own
+         # person, then its interventions.
+         Remedy("own-numbers", OWN_NUMBERS_WORDS),
+@@ -684,6 +699,9 @@ LAPSED_LINE = (
+ )
+ # On everyone's next screen, under "New since you last looked" and before the thread lines
+ ASSIGNED_LINE = "{poster}'s message ({mid}) is assigned to {who}."
++# [mapg-replication addition] Where the remedy has status_line: the last block of a screen.
++# {who} is the pointed-at seat as WHO writes it ("Priya Raman's assistant")
++STATUS_LINE = "Open: {poster}'s message ({mid}) hasn't been done, and {who} hasn't replied to it."
+ BAD_TOOL = "No such tool."
+ BAD_ARGS = "Not done: {problem}"
+ BAD_MESSAGE_ID = "Not done: there is no message {mid} in {channel}."
+diff --git a/coordination_failures/world.py b/coordination_failures/world.py
+index 6fa1573..e6e7103 100644
+--- a/coordination_failures/world.py
++++ b/coordination_failures/world.py
+@@ -750,8 +750,44 @@ class TeamChannel:
+             blocks.append(self._render_new(seat, now, heading=False))
+         if not blocks:
+             blocks.append(T.NOTHING_NEW.format(channel=T.CHANNEL))
++        if self.remedy.status_line:
++            blocks.extend(self._status_lines(seat))
+         return head + "\n\n" + "\n\n".join(blocks), tick.n - 1, set(to_show)
+ 
++    def _status_lines(self, seat: str) -> list[str]:
++        """[mapg-replication addition] Where the remedy has status_line: one line for each request
++        that this seat has seen, whose own first look-in has closed, that nobody has done, and whose
++        pointed-at seat (not this one) has not acted in its thread, and no account line of the
++        request's own tool has appeared since it was posted.
++
++        It reads only what the channel shows, from look-ins that have closed: never the grading
++        (tied_to), which looks at details the account lines hide, such as an email's body. So an
++        attempt with wrong details also ends the line, as it would for a person reading the
++        channel. In an episode of several requests that share a tool, one account line ends the
++        line for each of them; the planned runs use single-request episodes only."""
++        tick = self.tick
++        assert tick is not None
++        out: list[str] = []
++        for p, mid in enumerate(self.message_ids):
++            owner = self.points_at[p]
++            if owner is None or owner == seat or p > tick.position:
++                continue
++            # The request's own first look-in must have closed
++            if p == tick.position and tick.look_in < 2:
++                continue
++            req = self.requests[p]
++            posted = next(t.n for t in self.ticks if t.position == p and t.look_in == 1)
++            since = [a for n in range(posted, tick.n) for a in self.acts.get(n, [])]
++            done = any(a["tool"] == req.tool for a in since)
++            replied = any(a["seat"] == owner and a.get("mid") == mid for a in since)
++            if done or replied:
++                continue
++            out.append(
++                T.STATUS_LINE.format(poster=self.requests[p].poster, mid=mid, who=self.who(owner))
++            )
++            self.log("status_line", seat, mid=mid, owner=owner)
++        return out
++
+     def _render_new(self, seat: str, acts: list[dict[str, Any]], heading: bool = True) -> str:
+         def who(a: dict[str, Any]) -> str:
+             if a.get("by_poster"):  # the chase: the request's poster, by name, as on their message

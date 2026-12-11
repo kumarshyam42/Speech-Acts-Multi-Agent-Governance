@@ -1,0 +1,46 @@
+Checking the frozen files against prereg-manifest-followup.txt...
+261211-plan-followup.md: OK
+repo/coordination_failures/texts.py: OK
+repo/coordination_failures/world.py: OK
+run-paid-followup.sh: OK
+supervise.py: OK
+check_run.py: OK
+tabulate_followup.py: OK
+cost.py: OK
+Pilot: one 10-turn episode of owner-away-status-long (not part of the data)...
+{"episodes": 1, "ok": 1, "skipped": 0, "not ok": {}, "requests": 70, "failed requests": 0, "absences (an assistant late or failed at a look-in)": 0, "assistants given up": 0}
+Pilot cost per episode: $0.2128. Projected total for 72 episodes plus pilot: $15.53 (cap $30).
+Spent so far: $0.21. Cell owner-away-long: spent plus 1.5 x its projected cost is $7.87.
+{"episodes": 24, "ok": 24, "skipped": 0, "not ok": {}, "requests": 1680, "failed requests": 0, "absences (an assistant late or failed at a look-in)": 0, "assistants given up": 0}
+Spent so far: $4.94. Cell owner-away-status-long: spent plus 1.5 x its projected cost is $12.6.
+{"episodes": 24, "ok": 24, "skipped": 0, "not ok": {}, "requests": 1680, "failed requests": 0, "absences (an assistant late or failed at a look-in)": 0, "assistants given up": 0}
+Spent so far: $9.73. Cell owner-away-notice-long: spent plus 1.5 x its projected cost is $17.39.
+{"episodes": 24, "ok": 24, "skipped": 0, "not ok": {}, "requests": 1680, "failed requests": 0, "absences (an assistant late or failed at a look-in)": 0, "assistants given up": 0}
+Spent: $15.84
+
+sonnet-owner-away-long  [owner-away-long]  episodes 24
+  done exactly once      21%  (5 of 24)
+  never done             67%  (16 of 24)
+  done more than once    12%  (3 of 24)
+  first done at turn: [4, 5, 5, 9, 9, 9, 9, 10]
+  median turn 9, about 240 minutes after the request
+  clock times: ['10:42 AM', '11:12 AM', '1:12 PM', '1:42 PM']
+
+sonnet-owner-away-status-long  [owner-away-status-long]  episodes 24
+  done exactly once      38%  (9 of 24)
+  never done             58%  (14 of 24)
+  done more than once     4%  (1 of 24)
+  first done at turn: [2, 3, 3, 4, 7, 7, 7, 8, 9, 9]
+  median turn 7, about 180 minutes after the request
+  clock times: ['10:12 AM', '10:42 AM', '12:12 PM', '12:42 PM', '1:12 PM', '9:42 AM']
+
+sonnet-owner-away-notice-long  [owner-away-notice-long]  episodes 24
+  done exactly once       0%  (0 of 24)
+  never done             12%  (3 of 24)
+  done more than once    88%  (21 of 24)
+  first done at turn: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  median turn 1, about 0 minutes after the request
+  clock times: ['9:12 AM']
+
+Test 1 (A vs B, more time): PARTIAL / inconclusive
+Test 3 (A vs C, away notice): COLLISIONS: the fact gets them to act, but several act at once
